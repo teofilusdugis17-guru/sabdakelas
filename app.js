@@ -2280,6 +2280,11 @@
           : 'Data tersimpan lokal pada peramban ini (<code>sabdakelas_data_v1</code>)';
     }
 
+    if (window.location.hash === '#pm-berbasis-cinta') {
+      state.activeLevel = 'SMA/SMK';
+      state.activeClass = getFirstClassForLevel(state.activeLevel);
+    }
+
     bindEvents();
     renderPublicAll();
 

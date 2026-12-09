@@ -2485,6 +2485,53 @@ code {
   color: var(--text-muted);
 }
 
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.gallery-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-white);
+}
+
+.gallery-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.gallery-card figcaption {
+  padding: 0.8rem 1rem;
+  color: var(--text-muted);
+}
+
+.gallery-empty-state {
+  grid-column: 1 / -1;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.gallery-empty-icon {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 0.75rem;
+}
+
+.gallery-empty-state h3 {
+  margin: 0 0 0.4rem;
+  color: var(--navy);
+}
+
+.gallery-empty-state p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */

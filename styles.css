@@ -311,20 +311,23 @@ code {
 }
 
 .brand-mark {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background-color: var(--bg-page);
-  color: var(--navy);
-  overflow: hidden;
+  border: 2px solid #C88A2B;
+  border-radius: 12px;
+  padding: 2px;
+  background-color: #FAF7F2;
+  box-shadow: 0 2px 8px rgba(27, 54, 93, 0.12);
 }
 
-.brand-mark svg {
+.brand-mark-image {
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
 .brand-text {

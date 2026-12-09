@@ -2267,6 +2267,19 @@
     });
   }
 
+  function activatePmDeepLink() {
+    if (window.location.hash !== '#pm-berbasis-cinta') return;
+
+    if (state.activeLevel !== 'SMA/SMK') {
+      state.activeLevel = 'SMA/SMK';
+      state.activeClass = getFirstClassForLevel(state.activeLevel);
+      renderPublicAll();
+    }
+
+    const section = document.getElementById('pm-berbasis-cinta');
+    if (section) section.scrollIntoView({ block: 'start' });
+  }
+
   function init() {
     const loaded = loadAppData();
     state.data = loaded.data;
@@ -2284,13 +2297,11 @@
           : 'Data tersimpan lokal pada peramban ini (<code>sabdakelas_data_v1</code>)';
     }
 
-    if (window.location.hash === '#pm-berbasis-cinta') {
-      state.activeLevel = 'SMA/SMK';
-      state.activeClass = getFirstClassForLevel(state.activeLevel);
-    }
-
     bindEvents();
     renderPublicAll();
+    activatePmDeepLink();
+    window.addEventListener('hashchange', activatePmDeepLink);
+    window.addEventListener('load', activatePmDeepLink, { once: true });
 
     if (loaded.recoveredFromCorruption) {
       showToast('Data lokal diperbarui aman ke struktur SabdaKelas terbaru.', 'success');

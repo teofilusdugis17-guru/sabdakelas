@@ -590,14 +590,14 @@
           '<div class="rpp-mini-card"><span class="rpp-mini-card-label">5. Kegiatan Penutup</span><p>' + escapeHtml(u.pengalamanBelajar.penutup || '-') + '</p></div>' +
           '</div>' +
           '<div class="steps-grid">' +
-          '<div class="step-card"><div class="step-header"><span class="step-num">2</span><h5>Memahami</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.memahami || '-') + '</div></div>' +
-          '<div class="step-card"><div class="step-header"><span class="step-num">3</span><h5>Mengaplikasi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.mengaplikasi || '-') + '</div></div>' +
-          '<div class="step-card"><div class="step-header"><span class="step-num">4</span><h5>Merefleksi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.merefleksi || '-') + '</div></div>' +
+          '<div class="step-card"><div class="step-header"><span class="step-num">2</span><h5><svg class="ui-icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>Memahami</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.memahami || '-') + '</div></div>' +
+          '<div class="step-card"><div class="step-header"><span class="step-num">3</span><h5><svg class="ui-icon" aria-hidden="true"><use href="#icon-compass"></use></svg>Mengaplikasi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.mengaplikasi || '-') + '</div></div>' +
+          '<div class="step-card"><div class="step-header"><span class="step-num">4</span><h5><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"></use></svg>Merefleksi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.merefleksi || '-') + '</div></div>' +
           '</div>' +
           '</div>' +
 
           '<div class="rpp-unit-section">' +
-          '<h6 class="rpp-unit-section-title">D. Asesmen Pembelajaran</h6>' +
+          '<h6 class="rpp-unit-section-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clipboard-check"></use></svg>D. Asesmen Pembelajaran</h6>' +
           '<div class="rpp-3col-grid">' +
           '<div class="rpp-mini-card"><span class="rpp-mini-card-label">Asesmen Awal</span><p>' + escapeHtml(u.asesmen.awal || '-') + '</p></div>' +
           '<div class="rpp-mini-card"><span class="rpp-mini-card-label">Asesmen Proses</span><p>' + escapeHtml(u.asesmen.proses || '-') + '</p></div>' +
@@ -775,8 +775,12 @@
         if (isSubmitted) {
           cardClass += isCorrect ? ' is-correct' : ' is-wrong';
           statusBadge = isCorrect
-            ? '<span class="quiz-status-pill correct">Benar</span>'
-            : '<span class="quiz-status-pill wrong">' + (selected === undefined ? 'Belum Dijawab' : 'Kurang Tepat') + '</span>';
+            ? '<span class="quiz-status-pill correct"><svg class="ui-icon" aria-hidden="true"><use href="#icon-circle-check"></use></svg>Benar</span>'
+            : '<span class="quiz-status-pill wrong">' +
+              (selected === undefined
+                ? '<svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg>Belum Dijawab'
+                : '<svg class="ui-icon" aria-hidden="true"><use href="#icon-circle-x"></use></svg>Kurang Tepat') +
+              '</span>';
         }
 
         const optionsHtml = q.options

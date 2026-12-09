@@ -43,6 +43,27 @@
   box-sizing: border-box;
 }
 
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.ui-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  max-width: none;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
 html {
   scroll-behavior: smooth;
   font-size: 16px;
@@ -395,6 +416,9 @@ code {
 }
 
 .quick-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   min-height: 36px;
   padding: 0.35rem 0.6rem;
   border: none;
@@ -553,6 +577,9 @@ code {
 }
 
 .level-tab-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 1rem;
   font-weight: 800;
 }
@@ -788,6 +815,9 @@ code {
 }
 
 .bar-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   min-height: 34px;
   padding: 0.3rem 0.8rem;
   border-radius: 6px;
@@ -1018,6 +1048,9 @@ code {
 }
 
 .sabda-date-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--text-muted);
   font-size: 0.86rem;
   font-weight: 700;
@@ -1244,6 +1277,9 @@ code {
 }
 
 .sabda-admin-entry p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   flex: 1 1 300px;
   margin: 0;
   color: var(--text-muted);
@@ -1338,12 +1374,20 @@ code {
   line-height: 1.5;
 }
 
+.sabda-check-row .ui-icon {
+  margin-top: 0.05rem;
+  color: var(--success-text);
+}
+
 .sabda-check-row input {
   flex: 0 0 auto;
   margin-top: 0.2rem;
 }
 
 .sabda-verification-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin: 0.75rem 0 0;
   color: var(--text-muted);
   font-size: 0.82rem;
@@ -1355,6 +1399,9 @@ code {
 }
 
 .sabda-admin-list-panel > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin: 0.35rem 0 0.8rem;
   color: var(--text-muted);
   font-size: 0.83rem;
@@ -1485,7 +1532,10 @@ code {
 }
 
 .rpp-identity-wrapper h4,
-.rpp-block h4 {
+.rpp-block > h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
   color: var(--navy);
@@ -1601,6 +1651,9 @@ code {
 }
 
 .step-header h5 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0;
   font-size: 1rem;
   color: var(--navy);
@@ -1774,6 +1827,9 @@ code {
 }
 
 .quiz-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
   font-size: 0.8rem;
@@ -2070,6 +2126,10 @@ code {
   font-size: 0.88rem;
 }
 
+#feedback-title .ui-icon {
+  margin-right: 0.45rem;
+}
+
 /* ==========================================================================
    Admin Panel
    ========================================================================== */
@@ -2280,6 +2340,12 @@ code {
   margin: 0.4rem 0 0;
   color: var(--text-muted);
   font-size: 0.82rem;
+}
+
+.field-note .ui-icon,
+.sabda-empty-state p .ui-icon {
+  margin-right: 0.4rem;
+  vertical-align: text-bottom;
 }
 
 .form-group input,
@@ -2792,6 +2858,9 @@ code {
 }
 
 .rpp-unit-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0 0 0.6rem;
   font-size: 0.96rem;
   font-weight: 800;

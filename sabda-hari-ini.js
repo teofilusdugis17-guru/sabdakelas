@@ -377,10 +377,10 @@
     } else {
       byId('sabda-public-content').innerHTML =
         '<div class="sabda-empty-state">' +
-        '<span class="sabda-empty-icon" aria-hidden="true">✦</span>' +
+        '<span class="sabda-empty-icon" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg></span>' +
         '<h3>Belum ada bacaan terverifikasi untuk tanggal ini</h3>' +
         '<p>Konten hanya ditampilkan setelah sumber Injil dan KGK diperiksa oleh editor, lalu statusnya diubah menjadi <strong>Sudah diterbitkan</strong>.</p>' +
-        '<p>Entri yang dikelola di sini tersimpan di LocalStorage browser ini dan tidak tersinkron ke perangkat atau pengunjung lain.</p>' +
+        '<p><svg class="ui-icon" aria-hidden="true"><use href="#icon-laptop"></use></svg>Entri yang dikelola di sini tersimpan di LocalStorage browser ini dan tidak tersinkron ke perangkat atau pengunjung lain.</p>' +
         '</div>';
     }
     renderArchive();

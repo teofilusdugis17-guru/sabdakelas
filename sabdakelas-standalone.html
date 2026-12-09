@@ -79,6 +79,27 @@
   box-sizing: border-box;
 }
 
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.ui-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  max-width: none;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
 html {
   scroll-behavior: smooth;
   font-size: 16px;
@@ -431,6 +452,9 @@ code {
 }
 
 .quick-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   min-height: 36px;
   padding: 0.35rem 0.6rem;
   border: none;
@@ -589,6 +613,9 @@ code {
 }
 
 .level-tab-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 1rem;
   font-weight: 800;
 }
@@ -824,6 +851,9 @@ code {
 }
 
 .bar-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   min-height: 34px;
   padding: 0.3rem 0.8rem;
   border-radius: 6px;
@@ -1054,6 +1084,9 @@ code {
 }
 
 .sabda-date-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   color: var(--text-muted);
   font-size: 0.86rem;
   font-weight: 700;
@@ -1280,6 +1313,9 @@ code {
 }
 
 .sabda-admin-entry p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   flex: 1 1 300px;
   margin: 0;
   color: var(--text-muted);
@@ -1379,7 +1415,15 @@ code {
   margin-top: 0.2rem;
 }
 
+.sabda-check-row .ui-icon {
+  margin-top: 0.05rem;
+  color: var(--success-text);
+}
+
 .sabda-verification-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin: 0.75rem 0 0;
   color: var(--text-muted);
   font-size: 0.82rem;
@@ -1391,6 +1435,9 @@ code {
 }
 
 .sabda-admin-list-panel > p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
   margin: 0.35rem 0 0.8rem;
   color: var(--text-muted);
   font-size: 0.83rem;
@@ -1521,7 +1568,10 @@ code {
 }
 
 .rpp-identity-wrapper h4,
-.rpp-block h4 {
+.rpp-block > h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
   color: var(--navy);
@@ -1637,6 +1687,9 @@ code {
 }
 
 .step-header h5 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0;
   font-size: 1rem;
   color: var(--navy);
@@ -1810,6 +1863,9 @@ code {
 }
 
 .quiz-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
   font-size: 0.8rem;
@@ -2106,6 +2162,10 @@ code {
   font-size: 0.88rem;
 }
 
+#feedback-title .ui-icon {
+  margin-right: 0.45rem;
+}
+
 /* ==========================================================================
    Admin Panel
    ========================================================================== */
@@ -2316,6 +2376,12 @@ code {
   margin: 0.4rem 0 0;
   color: var(--text-muted);
   font-size: 0.82rem;
+}
+
+.field-note .ui-icon,
+.sabda-empty-state p .ui-icon {
+  margin-right: 0.4rem;
+  vertical-align: text-bottom;
 }
 
 .form-group input,
@@ -2828,6 +2894,9 @@ code {
 }
 
 .rpp-unit-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0 0 0.6rem;
   font-size: 0.96rem;
   font-weight: 800;
@@ -3360,6 +3429,25 @@ code {
 </style>
 </head>
 <body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+    <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6zM18 12h.01"/></symbol>
+    <symbol id="icon-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18V5a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="icon-list-check" viewBox="0 0 24 24"><path d="m3 5 2 2 4-4M3 12l2 2 4-4M13 6h8M13 13h8M3 19h8M16 19l2 2 4-4"/></symbol>
+    <symbol id="icon-graduation-cap" viewBox="0 0 24 24"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="icon-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20l-2-4H4l-2 4Z"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="icon-badge-check" viewBox="0 0 24 24"><path d="m12 2 2.2 1.5 2.7-.1 1.2 2.4 2.4 1.2-.1 2.7L22 12l-1.6 2.3.1 2.7-2.4 1.2-1.2 2.4-2.7-.1L12 22l-2.3-1.5-2.7.1-1.2-2.4-2.4-1.2.1-2.7L2 12l1.5-2.3-.1-2.7 2.4-1.2L7 3.4l2.7.1L12 2Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></symbol>
+    <symbol id="icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.7 5.7-5.7 2.7 2.7-5.7 5.7-2.7Z"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+    <symbol id="icon-clipboard-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M8 13l2.5 2.5L16 10"/></symbol>
+    <symbol id="icon-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="icon-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+    <symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="icon-shield-alert" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v4M12 16h.01"/></symbol>
+  </svg>
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
   <noscript>
     <div class="noscript-banner">
@@ -3435,9 +3523,9 @@ code {
 
         <div class="nav-actions">
           <div class="nav-level-switcher" role="group" aria-label="Pemilih cepat jenjang">
-            <button type="button" class="quick-level-btn" data-level="SD">SD</button>
-            <button type="button" class="quick-level-btn" data-level="SMP">SMP</button>
-            <button type="button" class="quick-level-btn" data-level="SMA/SMK">SMA/SMK</button>
+            <button type="button" class="quick-level-btn" data-level="SD"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SD</button>
+            <button type="button" class="quick-level-btn" data-level="SMP"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SMP</button>
+            <button type="button" class="quick-level-btn" data-level="SMA/SMK"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SMA/SMK</button>
           </div>
 
         </div>
@@ -3980,15 +4068,15 @@ code {
             </div>
             <div class="level-tabs" role="tablist" aria-label="Jenjang pendidikan">
               <button type="button" class="level-tab" role="tab" data-level="SD">
-                <span class="level-tab-code">SD</span>
+                <span class="level-tab-code"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SD</span>
                 <span class="level-tab-desc">Kasih Allah &amp; Keluarga</span>
               </button>
               <button type="button" class="level-tab" role="tab" data-level="SMP">
-                <span class="level-tab-code">SMP</span>
+                <span class="level-tab-code"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SMP</span>
                 <span class="level-tab-desc">Kejujuran &amp; Sakramen</span>
               </button>
               <button type="button" class="level-tab" role="tab" data-level="SMA/SMK">
-                <span class="level-tab-code">SMA/SMK</span>
+                <span class="level-tab-code"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SMA/SMK</span>
                 <span class="level-tab-desc">Hati Nurani &amp; Keadilan</span>
               </button>
             </div>
@@ -3996,8 +4084,8 @@ code {
           </div>
 
           <div class="hero-cta-row">
-            <a href="#rpp-materi" class="btn btn-primary">Lihat RPP &amp; Materi</a>
-            <a href="#latihan-soal" class="btn btn-secondary">Mulai Latihan Soal</a>
+            <a href="#rpp-materi" class="btn btn-primary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>Lihat RPP &amp; Materi</a>
+            <a href="#latihan-soal" class="btn btn-secondary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-list-check"></use></svg>Mulai Latihan Soal</a>
           </div>
           <a href="#sabda-hari-ini" class="sabda-dashboard-card">
             <span class="sabda-book-icon" aria-hidden="true">
@@ -4056,9 +4144,9 @@ code {
           <span class="active-level-fase" id="active-level-fase"></span>
         </div>
         <div class="active-level-quick" role="group" aria-label="Ganti jenjang aktif">
-          <button type="button" class="bar-level-btn" data-level="SD">SD</button>
-          <button type="button" class="bar-level-btn" data-level="SMP">SMP</button>
-          <button type="button" class="bar-level-btn" data-level="SMA/SMK">SMA/SMK</button>
+          <button type="button" class="bar-level-btn" data-level="SD"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SD</button>
+          <button type="button" class="bar-level-btn" data-level="SMP"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SMP</button>
+          <button type="button" class="bar-level-btn" data-level="SMA/SMK"><svg class="ui-icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>SMA/SMK</button>
         </div>
       </div>
     </div>
@@ -4080,7 +4168,7 @@ code {
             </div>
           </div>
           <div class="sabda-date-controls">
-            <label for="sabda-selected-date">Pilih tanggal</label>
+            <label for="sabda-selected-date"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Pilih tanggal</label>
             <input id="sabda-selected-date" type="date" />
             <button type="button" class="btn btn-sm btn-outline" id="sabda-today-button">Hari ini</button>
           </div>
@@ -4096,7 +4184,7 @@ code {
           <button type="button" class="btn btn-outline" id="sabda-admin-toggle" aria-controls="sabda-admin-panel" aria-expanded="false">
             Kelola Konten (browser ini)
           </button>
-          <p>Konten disimpan di LocalStorage browser ini saja. Tidak ada sinkronisasi atau publikasi ke perangkat/pengunjung lain.</p>
+          <p><svg class="ui-icon" aria-hidden="true"><use href="#icon-laptop"></use></svg>Konten disimpan di LocalStorage browser ini saja. Tidak ada sinkronisasi atau publikasi ke perangkat/pengunjung lain.</p>
         </div>
 
         <section id="sabda-admin-panel" class="sabda-admin-panel hidden" aria-labelledby="sabda-admin-title">
@@ -4116,7 +4204,7 @@ code {
                 <legend>1–2. Kalender Liturgi dan Bacaan Injil</legend>
                 <div class="form-grid-2">
                   <div class="form-group">
-                    <label for="sabda-date">Tanggal</label>
+                    <label for="sabda-date"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Tanggal</label>
                     <input type="date" id="sabda-date" required />
                   </div>
                   <div class="form-group">
@@ -4193,7 +4281,7 @@ code {
                 <div class="form-group">
                   <label for="sabda-kgk-source-url">Sumber KGK resmi Vatican.va (HTTPS)</label>
                   <input type="url" id="sabda-kgk-source-url" placeholder="https://www.vatican.va/..." />
-                  <small class="field-note">Domain sumber diperiksa oleh aplikasi; isi dan nomor paragraf tetap harus diverifikasi manusia.</small>
+                  <small class="field-note"><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg>Domain sumber diperiksa oleh aplikasi; isi dan nomor paragraf tetap harus diverifikasi manusia.</small>
                 </div>
                 <div class="form-group">
                   <label for="sabda-faith-deepening">Pendalaman iman Katolik</label>
@@ -4242,20 +4330,20 @@ code {
                     <option value="published">Sudah diterbitkan</option>
                   </select>
                 </div>
-                <label class="sabda-check-row"><input type="checkbox" id="sabda-check-gospel" /> Saya sudah mencocokkan teks Injil dan sumbernya.</label>
-                <label class="sabda-check-row"><input type="checkbox" id="sabda-check-kgk" /> Saya sudah memeriksa nomor serta konteks paragraf KGK di Vatican.va.</label>
-                <label class="sabda-check-row"><input type="checkbox" id="sabda-check-doctrine" /> Penjelasan doktrinal dan renungan sudah ditinjau; bukan hasil generasi otomatis.</label>
+                <label class="sabda-check-row"><input type="checkbox" id="sabda-check-gospel" /><svg class="ui-icon" aria-hidden="true"><use href="#icon-badge-check"></use></svg>Saya sudah mencocokkan teks Injil dan sumbernya.</label>
+                <label class="sabda-check-row"><input type="checkbox" id="sabda-check-kgk" /><svg class="ui-icon" aria-hidden="true"><use href="#icon-badge-check"></use></svg>Saya sudah memeriksa nomor serta konteks paragraf KGK di Vatican.va.</label>
+                <label class="sabda-check-row"><input type="checkbox" id="sabda-check-doctrine" /><svg class="ui-icon" aria-hidden="true"><use href="#icon-badge-check"></use></svg>Penjelasan doktrinal dan renungan sudah ditinjau; bukan hasil generasi otomatis.</label>
                 <div class="form-grid-2">
                   <div class="form-group">
                     <label for="sabda-verified-by">Nama pemeriksa</label>
                     <input type="text" id="sabda-verified-by" />
                   </div>
                   <div class="form-group">
-                    <label for="sabda-verified-at">Tanggal verifikasi</label>
+                    <label for="sabda-verified-at"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Tanggal verifikasi</label>
                     <input type="date" id="sabda-verified-at" />
                   </div>
                 </div>
-                <p class="sabda-verification-note">Aplikasi hanya memeriksa kelengkapan, format tautan HTTPS, dan domain Vatican.va. Aplikasi tidak memverifikasi kebenaran tafsir atau nomor KGK secara otomatis.</p>
+                <p class="sabda-verification-note"><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg>Aplikasi hanya memeriksa kelengkapan, format tautan HTTPS, dan domain Vatican.va. Aplikasi tidak memverifikasi kebenaran tafsir atau nomor KGK secara otomatis.</p>
               </fieldset>
 
               <div class="form-actions">
@@ -4266,7 +4354,7 @@ code {
 
             <aside class="sabda-admin-list-panel" aria-labelledby="sabda-entry-list-title">
               <h4 id="sabda-entry-list-title">Daftar Entri Lokal</h4>
-              <p>Draf dan konten menunggu verifikasi hanya tersimpan di browser ini.</p>
+              <p><svg class="ui-icon" aria-hidden="true"><use href="#icon-laptop"></use></svg>Draf dan konten menunggu verifikasi hanya tersimpan di browser ini.</p>
               <div id="sabda-entry-list" class="sabda-entry-list"></div>
             </aside>
           </div>
@@ -4327,10 +4415,10 @@ code {
           </div>
           <div class="rpp-download-actions no-print">
             <button type="button" class="btn btn-primary" id="download-rpp-doc-btn">
-              Unduh RPP (.doc)
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-download"></use></svg>Unduh RPP (.doc)
             </button>
             <button type="button" class="btn btn-outline" id="print-rpp-btn">
-              Cetak / PDF
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-printer"></use></svg>Cetak / PDF
             </button>
           </div>
         </div>
@@ -4447,7 +4535,7 @@ code {
 
           <!-- 4. Rubrik KKTP & Penilaian Proses -->
           <div class="rpp-block">
-            <h4>4. Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) &amp; Penilaian Proses</h4>
+            <h4><svg class="ui-icon" aria-hidden="true"><use href="#icon-clipboard-check"></use></svg>4. Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) &amp; Penilaian Proses</h4>
             <div class="rpp-kktp-wrap">
               <h5>Rubrik / Interval KKTP</h5>
               <ul id="rpp-view-kktp" class="rpp-kktp-list"></ul>
@@ -4528,10 +4616,10 @@ code {
 
         <div class="quiz-actions" id="quiz-actions-bar">
           <button type="button" class="btn btn-primary" id="quiz-submit-btn">
-            Periksa Jawaban / Kumpulkan
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-circle-check"></use></svg>Periksa Jawaban / Kumpulkan
           </button>
           <button type="button" class="btn btn-outline" id="quiz-reset-btn">
-            Ulangi Latihan
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-rotate-ccw"></use></svg>Ulangi Latihan
           </button>
         </div>
       </div>
@@ -4633,7 +4721,7 @@ code {
         <div class="section-heading-row">
           <div>
             <span class="section-kicker">Suara Pembaca</span>
-            <h2 id="feedback-title">Saran dan Masukan</h2>
+            <h2 id="feedback-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-mail"></use></svg>Saran dan Masukan</h2>
           </div>
         </div>
         <div class="feedback-card">
@@ -4663,10 +4751,10 @@ code {
             <div class="form-group">
               <label for="feedback-message">Pesan</label>
               <textarea id="feedback-message" name="message" rows="5" maxlength="500" required></textarea>
-              <p class="field-note">Maksimal 500 karakter. Jangan sertakan PIN, kata sandi, atau data pribadi yang sensitif.</p>
+              <p class="field-note"><svg class="ui-icon" aria-hidden="true"><use href="#icon-shield-alert"></use></svg>Maksimal 500 karakter. Jangan sertakan PIN, kata sandi, atau data pribadi yang sensitif.</p>
             </div>
             <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
-            <button type="submit" class="btn btn-primary">Siapkan Email Masukan</button>
+            <button type="submit" class="btn btn-primary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-mail"></use></svg>Siapkan Email Masukan</button>
           </form>
         </div>
       </div>
@@ -6377,14 +6465,14 @@ code {
           '<div class="rpp-mini-card"><span class="rpp-mini-card-label">5. Kegiatan Penutup</span><p>' + escapeHtml(u.pengalamanBelajar.penutup || '-') + '</p></div>' +
           '</div>' +
           '<div class="steps-grid">' +
-          '<div class="step-card"><div class="step-header"><span class="step-num">2</span><h5>Memahami</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.memahami || '-') + '</div></div>' +
-          '<div class="step-card"><div class="step-header"><span class="step-num">3</span><h5>Mengaplikasi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.mengaplikasi || '-') + '</div></div>' +
-          '<div class="step-card"><div class="step-header"><span class="step-num">4</span><h5>Merefleksi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.merefleksi || '-') + '</div></div>' +
+          '<div class="step-card"><div class="step-header"><span class="step-num">2</span><h5><svg class="ui-icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>Memahami</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.memahami || '-') + '</div></div>' +
+          '<div class="step-card"><div class="step-header"><span class="step-num">3</span><h5><svg class="ui-icon" aria-hidden="true"><use href="#icon-compass"></use></svg>Mengaplikasi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.mengaplikasi || '-') + '</div></div>' +
+          '<div class="step-card"><div class="step-header"><span class="step-num">4</span><h5><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"></use></svg>Merefleksi</h5></div><div class="rpp-text">' + escapeHtml(u.pengalamanBelajar.merefleksi || '-') + '</div></div>' +
           '</div>' +
           '</div>' +
 
           '<div class="rpp-unit-section">' +
-          '<h6 class="rpp-unit-section-title">D. Asesmen Pembelajaran</h6>' +
+          '<h6 class="rpp-unit-section-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clipboard-check"></use></svg>D. Asesmen Pembelajaran</h6>' +
           '<div class="rpp-3col-grid">' +
           '<div class="rpp-mini-card"><span class="rpp-mini-card-label">Asesmen Awal</span><p>' + escapeHtml(u.asesmen.awal || '-') + '</p></div>' +
           '<div class="rpp-mini-card"><span class="rpp-mini-card-label">Asesmen Proses</span><p>' + escapeHtml(u.asesmen.proses || '-') + '</p></div>' +
@@ -6562,8 +6650,12 @@ code {
         if (isSubmitted) {
           cardClass += isCorrect ? ' is-correct' : ' is-wrong';
           statusBadge = isCorrect
-            ? '<span class="quiz-status-pill correct">Benar</span>'
-            : '<span class="quiz-status-pill wrong">' + (selected === undefined ? 'Belum Dijawab' : 'Kurang Tepat') + '</span>';
+            ? '<span class="quiz-status-pill correct"><svg class="ui-icon" aria-hidden="true"><use href="#icon-circle-check"></use></svg>Benar</span>'
+            : '<span class="quiz-status-pill wrong">' +
+              (selected === undefined
+                ? '<svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg>Belum Dijawab'
+                : '<svg class="ui-icon" aria-hidden="true"><use href="#icon-circle-x"></use></svg>Kurang Tepat') +
+              '</span>';
         }
 
         const optionsHtml = q.options

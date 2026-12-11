@@ -83,6 +83,24 @@
     return state.activeClass + '-' + state.activeSemester;
   }
 
+  window.SabdaKelasJournalContext = function () {
+    const rpp = getActiveRpp();
+    const units = rpp.units || [];
+    const selectedIndex = state.activeUnitIndexByPlan[activePlanKey()] || 0;
+    return {
+      level: state.activeLevel,
+      grade: state.activeClass,
+      semester: state.activeSemester,
+      phase: rpp.faseKelasSemester,
+      topic: units[selectedIndex] ? units[selectedIndex].judul : '',
+      unit: units[selectedIndex] ? units[selectedIndex].unitKe : ''
+    };
+  };
+
+  function notifyJournalContext() {
+    window.dispatchEvent(new CustomEvent('sabdakelas:contextchange'));
+  }
+
   /* ========================================================================
      Utilitas Umum & Keamanan DOM
      ======================================================================== */
@@ -614,6 +632,7 @@
         state.showAllUnits = false;
         state.activeUnitIndexByPlan[planKey] = Number(btn.getAttribute('data-unit-index'));
         renderRppUnits(rppSem);
+        notifyJournalContext();
       });
     });
   }
@@ -866,6 +885,7 @@
     renderRppView();
     renderMaterialsView();
     renderQuizView();
+    notifyJournalContext();
   }
 
   function setActiveLevel(level) {

@@ -37,7 +37,7 @@
     href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=brand-20261209" />
+  <link rel="stylesheet" href="styles.css?v=journal-20261211" />
 </head>
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -98,6 +98,7 @@
           <a href="#beranda" class="nav-link">Beranda</a>
           <a href="#sabda-hari-ini" class="nav-link">Sabda Hari Ini</a>
           <a href="#rpp-materi" class="nav-link">RPP &amp; Materi</a>
+          <a href="#jurnal-kelas" class="nav-link">Jurnal Kelas</a>
           <a href="#pm-berbasis-cinta" class="nav-link"><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"></use></svg>PM Berbasis Cinta</a>
           <a href="#latihan-soal" class="nav-link">Latihan Soal</a>
           <a href="#profil" class="nav-link">Profil</a>
@@ -1058,6 +1059,7 @@
           </div>
           <div class="view-jump-links">
             <a href="#materi-section" class="btn btn-sm btn-ghost">Lompat ke Materi</a>
+            <a href="#jurnal-kelas" class="btn btn-sm btn-outline">Catat ke Jurnal Kelas</a>
             <a href="#latihan-soal" class="btn btn-sm btn-outline">Lompat ke Latihan Soal</a>
           </div>
         </div>
@@ -1172,6 +1174,183 @@
           </div>
           <div id="materials-container" class="materials-grid"></div>
         </div>
+
+        <section id="jurnal-kelas" class="journal-section" aria-labelledby="journal-title">
+          <div class="journal-heading">
+            <div>
+              <span class="section-kicker">Catatan Praktis &amp; Refleksi Mengajar</span>
+              <h3 id="journal-title">Jurnal Kelas &amp; Refleksi Pembelajaran Mendalam</h3>
+              <p>Catat proses belajar, keterlibatan, kerja sama, dan tindak lanjut pedagogis—bukan penilaian pribadi peserta didik.</p>
+            </div>
+            <span class="badge badge-soft" id="journal-storage-badge">Tersimpan lokal • sabdakelas_jurnal_v1</span>
+          </div>
+          <p class="journal-storage-note"><svg class="ui-icon" aria-hidden="true"><use href="#icon-laptop"></use></svg>Jurnal tersimpan lokal di peramban/perangkat ini (<code>sabdakelas_jurnal_v1</code>), terpisah dari data RPP. Unduh CSV secara berkala sebagai cadangan.</p>
+          <div id="journal-status" class="journal-status hidden" role="status" aria-live="polite"></div>
+
+          <form id="journal-entry-form" class="journal-form">
+            <input type="hidden" id="journal-entry-id" />
+            <fieldset>
+              <legend>Konteks pembelajaran</legend>
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="journal-date">Tanggal</label>
+                  <input type="date" id="journal-date" required />
+                </div>
+                <div class="form-group">
+                  <label for="journal-level">Jenjang</label>
+                  <select id="journal-level" class="form-select">
+                    <option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA/SMK">SMA/SMK</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="journal-phase">Fase / semester</label>
+                  <input type="text" id="journal-phase" maxlength="120" />
+                </div>
+                <div class="form-group">
+                  <label for="journal-grade">Kelas</label>
+                  <select id="journal-grade" class="form-select"></select>
+                </div>
+                <div class="form-group">
+                  <label for="journal-semester">Semester</label>
+                  <select id="journal-semester" class="form-select">
+                    <option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="journal-topic">Unit / topik pembelajaran</label>
+                  <input type="text" id="journal-topic" maxlength="180" placeholder="Tema atau unit yang dipelajari" required />
+                </div>
+                <div class="form-group">
+                  <label for="journal-role" id="journal-role-label">Mode mengajar / rombel / kelas-jurusan</label>
+                  <input type="text" id="journal-role" maxlength="100" placeholder="Contoh: Guru Mapel, VII-A, atau X IPA 1" />
+                </div>
+                <div class="form-group">
+                  <label for="journal-period">Jam pelajaran</label>
+                  <input type="text" id="journal-period" maxlength="40" placeholder="Contoh: 1–2 (07.00–08.20)" />
+                </div>
+                <div class="form-group">
+                  <label for="journal-meeting">Pertemuan ke-</label>
+                  <input type="number" id="journal-meeting" min="1" max="99" placeholder="Contoh: 1" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Pengalaman dan suasana belajar</legend>
+              <div class="journal-check-groups">
+                <div class="form-group">
+                  <span class="journal-label">Tahapan pengalaman belajar</span>
+                  <div class="journal-check-list">
+                    <label><input type="checkbox" name="journal-stages" value="Memahami" /> Memahami</label>
+                    <label><input type="checkbox" name="journal-stages" value="Mengaplikasi" /> Mengaplikasi</label>
+                    <label><input type="checkbox" name="journal-stages" value="Merefleksi" /> Merefleksi</label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <span class="journal-label">Suasana belajar <span class="journal-optional">(opsional)</span></span>
+                  <div class="journal-check-list">
+                    <label><input type="checkbox" name="journal-atmosphere" value="Berkesadaran (Mindful)" /> Berkesadaran</label>
+                    <label><input type="checkbox" name="journal-atmosphere" value="Bermakna (Meaningful)" /> Bermakna</label>
+                    <label><input type="checkbox" name="journal-atmosphere" value="Menggembirakan (Joyful)" /> Menggembirakan</label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="journal-activities">Ringkasan kegiatan pembelajaran</label>
+                <textarea id="journal-activities" rows="3" maxlength="400" placeholder="Catat alur pendalaman Kitab Suci/ajaran Gereja, penerapan dalam aksi nyata kasih, dan refleksi (maks. 400 karakter)."></textarea>
+                <small class="field-note"><span id="journal-activities-count">0</span>/400 karakter</small>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Kehadiran, partisipasi, dan refleksi guru</legend>
+              <div class="form-grid-3 journal-attendance">
+                <div class="form-group"><label for="journal-present">Hadir</label><input type="number" id="journal-present" min="0" value="0" /></div>
+                <div class="form-group"><label for="journal-sick">Sakit</label><input type="number" id="journal-sick" min="0" value="0" /></div>
+                <div class="form-group"><label for="journal-permit">Izin</label><input type="number" id="journal-permit" min="0" value="0" /></div>
+                <div class="form-group"><label for="journal-absent">Alpa</label><input type="number" id="journal-absent" min="0" value="0" /></div>
+              </div>
+              <div class="form-group">
+                <label for="journal-observation" id="journal-observation-label">Observasi partisipasi dan pendampingan</label>
+                <textarea id="journal-observation" rows="3" maxlength="400" placeholder="Amati keterlibatan dalam diskusi Kitab Suci, sharing pengalaman, kerja sama, atau kebutuhan pendampingan; fokus pada proses belajar."></textarea>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="journal-challenges">Kendala pembelajaran</label>
+                  <textarea id="journal-challenges" rows="3" maxlength="400" placeholder="Catat kendala waktu, diskusi, akses sumber belajar, atau kebutuhan dukungan pedagogis (maks. 400 karakter)."></textarea>
+                  <div class="journal-quick-tags" aria-label="Tag cepat kendala">
+                    <button type="button" class="journal-tag" data-journal-field="journal-challenges" data-tag="Waktu habis saat diskusi">Waktu habis saat diskusi</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-challenges" data-tag="Perlu pendampingan personal">Perlu pendampingan personal</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="journal-reflection">Refleksi guru</label>
+                  <textarea id="journal-reflection" rows="3" maxlength="400" placeholder="Refleksikan proses pendalaman Kitab Suci, sharing pengalaman, kerja sama, dan penyesuaian pedagogis berikutnya."></textarea>
+                  <div class="journal-quick-tags" aria-label="Tag cepat refleksi">
+                    <button type="button" class="journal-tag" data-journal-field="journal-reflection" data-tag="Antusias menggali Kitab Suci">Antusias menggali Kitab Suci</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-reflection" data-tag="Refleksi berjalan khusyuk">Refleksi berjalan khusyuk</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-reflection" data-tag="Diskusi kelompok aktif">Diskusi kelompok aktif</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-reflection" data-tag="Sharing pengalaman terbuka">Sharing pengalaman terbuka</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="journal-follow-up">Tindak lanjut</label>
+                  <textarea id="journal-follow-up" rows="3" maxlength="400" placeholder="Rencanakan remedial, pengayaan, pendalaman ajaran Gereja, atau aksi nyata kasih/diakonia (maks. 400 karakter)."></textarea>
+                  <div class="journal-quick-tags" aria-label="Tag cepat tindak lanjut">
+                    <button type="button" class="journal-tag" data-journal-field="journal-follow-up" data-tag="Remedial">Remedial</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-follow-up" data-tag="Pengayaan">Pengayaan</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-follow-up" data-tag="Tinjau kembali">Tinjau kembali</button>
+                    <button type="button" class="journal-tag" data-journal-field="journal-follow-up" data-tag="Aksi nyata kasih/diakonia">Aksi nyata kasih/diakonia</button>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <div class="form-actions journal-form-actions">
+              <button type="submit" class="btn btn-primary" id="journal-save-btn">Simpan Entri</button>
+              <button type="button" class="btn btn-ghost hidden" id="journal-cancel-btn">Batal Sunting</button>
+            </div>
+          </form>
+
+          <div class="journal-duplicate no-print">
+            <div>
+              <strong>Duplikat ke Kelas Paralel</strong>
+              <p>Salin catatan untuk kelas paralel pada tingkat dan semester yang sama, misalnya VII-A ke VII-B.</p>
+            </div>
+            <label for="journal-duplicate-role">Rombel / kelas paralel tujuan</label>
+            <input type="text" id="journal-duplicate-role" maxlength="100" placeholder="Contoh: VII-B (kelas sumber: VII-A)" />
+            <button type="button" class="btn btn-outline" id="journal-duplicate-btn">Duplikat catatan</button>
+          </div>
+
+          <div class="journal-list-tools no-print">
+            <div class="form-grid-3">
+              <div class="form-group"><label for="journal-search">Cari catatan</label><input type="search" id="journal-search" placeholder="Kata kunci / unit / catatan" /></div>
+              <div class="form-group"><label for="journal-filter-grade">Filter kelas</label><select id="journal-filter-grade" class="form-select"><option value="">Semua kelas</option></select></div>
+              <div class="form-group"><label for="journal-filter-topic">Filter unit / materi</label><input type="search" id="journal-filter-topic" placeholder="Contoh: Sakramen" /></div>
+              <div class="form-group"><label for="journal-filter-from">Dari tanggal</label><input type="date" id="journal-filter-from" /></div>
+              <div class="form-group"><label for="journal-filter-to">Sampai tanggal</label><input type="date" id="journal-filter-to" /></div>
+            </div>
+            <div class="journal-export-actions">
+              <button type="button" class="btn btn-sm btn-outline" id="journal-copy-btn">Salin Teks Rapi</button>
+              <button type="button" class="btn btn-sm btn-outline" id="journal-csv-btn">Unduh CSV</button>
+              <button type="button" class="btn btn-sm btn-primary" id="journal-print-btn">Cetak / Simpan PDF</button>
+            </div>
+          </div>
+          <div class="journal-list-heading">
+            <h4>Catatan jurnal</h4>
+            <span id="journal-result-count" class="badge badge-soft">0 entri</span>
+          </div>
+          <div class="table-responsive journal-table-wrap">
+            <table class="journal-table">
+              <thead><tr><th>Tanggal &amp; kelas</th><th>Unit / topik</th><th>Kehadiran &amp; tahap</th><th>Catatan proses &amp; tindak lanjut</th><th class="no-print">Aksi</th></tr></thead>
+              <tbody id="journal-entry-list"></tbody>
+            </table>
+          </div>
+          <p id="journal-empty-state" class="journal-empty">Belum ada catatan. Isi formulir di atas untuk memulai jurnal kelas.</p>
+          <div class="journal-signatures">
+            <div><span>Mengetahui,</span><br /><strong>Kepala Satuan Pendidikan</strong><div class="journal-signature-space"></div><span>Nama / NIP</span></div>
+            <div><span>Guru Mata Pelajaran / Penyusun</span><br /><strong>Pendidikan Agama Katolik &amp; Budi Pekerti</strong><div class="journal-signature-space"></div><span>Nama / NIP</span></div>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -1421,6 +1600,7 @@
         <ul class="footer-links">
           <li><a href="#beranda">Beranda</a></li>
           <li><a href="#rpp-materi">RPP &amp; Materi</a></li>
+          <li><a href="#jurnal-kelas">Jurnal Kelas</a></li>
           <li><a href="#pm-berbasis-cinta">PM Berbasis Cinta</a></li>
           <li><a href="#latihan-soal">Latihan Soal</a></li>
           <li><a href="#profil">Profil Pengelola</a></li>
@@ -1458,7 +1638,8 @@
 
   <script defer src="rpp-books.js"></script>
   <script defer src="seed-data.js"></script>
-  <script defer src="app.js?v=pm-link-20261209"></script>
+  <script defer src="app.js?v=jurnal-20261211"></script>
+  <script defer src="jurnal-kelas.js?v=journal-20261211-2"></script>
   <script defer src="sabda-hari-ini.js?v=icons-20261209"></script>
 </body>
 </html>

@@ -915,10 +915,10 @@
     const config = options || {};
     const lines = String(value == null ? '' : value).split(/\r\n|\r|\n/);
     const runProperties = [
+      '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>',
       config.bold ? '<w:b/>' : '',
-      config.size ? '<w:sz w:val="' + config.size + '"/><w:szCs w:val="' + config.size + '"/>' : '',
       config.color ? '<w:color w:val="' + config.color + '"/>' : '',
-      '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>'
+      config.size ? '<w:sz w:val="' + config.size + '"/><w:szCs w:val="' + config.size + '"/>' : ''
     ].join('');
     const runs = lines.map(function (line, index) {
       return (index ? '<w:r><w:br/></w:r>' : '') +
@@ -926,9 +926,9 @@
         escapeWordXml(line) + '</w:t></w:r>';
     }).join('');
     const paragraphProperties = [
-      config.alignment ? '<w:jc w:val="' + config.alignment + '"/>' : '',
       config.keepNext ? '<w:keepNext/>' : '',
-      '<w:spacing w:after="' + (config.spaceAfter == null ? 120 : config.spaceAfter) + '"/>'
+      '<w:spacing w:after="' + (config.spaceAfter == null ? 120 : config.spaceAfter) + '"/>',
+      config.alignment ? '<w:jc w:val="' + config.alignment + '"/>' : ''
     ].join('');
     return '<w:p><w:pPr>' + paragraphProperties + '</w:pPr>' + runs + '</w:p>';
   }

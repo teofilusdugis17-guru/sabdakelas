@@ -525,8 +525,11 @@
     const containerEl = document.getElementById('rpp-units-container');
     const countLabelEl = document.getElementById('rpp-units-total-label');
     const toggleBtn = document.getElementById('rpp-toggle-all-units-btn');
+    const unitDownloadBtn = document.getElementById('download-rpp-unit-doc-btn');
+    const unitDownloadHint = document.getElementById('rpp-unit-download-hint');
 
     countLabelEl.textContent = units.length + ' Unit';
+    if (unitDownloadBtn) unitDownloadBtn.disabled = units.length === 0;
 
     if (toggleBtn) {
       toggleBtn.textContent = state.showAllUnits ? 'Fokus 1 Unit' : 'Tampilkan Semua Unit';
@@ -540,6 +543,7 @@
         '<h4>Belum Ada Unit Pembelajaran pada Jenjang ' + escapeHtml(state.activeLevel) + '</h4>' +
         '<p>Silakan buka <strong>Mode Admin &rarr; RPP Semester Mendalam &rarr; Kelola Unit Pembelajaran</strong> untuk menambahkan unit baru atau mengimpor JSON RPP.</p>' +
         '</div>';
+      if (unitDownloadHint) unitDownloadHint.textContent = 'Belum ada materi yang dapat diunduh untuk pilihan kelas dan semester ini.';
       return;
     }
 
@@ -548,6 +552,10 @@
     if (activeIdx >= units.length || activeIdx < 0) {
       activeIdx = 0;
       state.activeUnitIndexByPlan[planKey] = 0;
+    }
+    if (unitDownloadHint) {
+      unitDownloadHint.textContent = 'RPP per materi yang akan diunduh: ' + units[activeIdx].judul +
+        '. Pilih tab materi lain untuk mengganti pilihan.';
     }
 
     tabsEl.innerHTML = units
@@ -1074,6 +1082,328 @@
     return xml;
   }
 
+  function getUnitScriptureReference(unit) {
+    const text = unit.pengalamanBelajar && unit.pengalamanBelajar.memahami
+      ? String(unit.pengalamanBelajar.memahami)
+      : '';
+    const match = text.match(
+      /(Kejadian|Keluaran|Imamat|Bilangan|Ulangan|Yosua|Hakim-hakim|Rut|1 Samuel|2 Samuel|1 Raja-raja|2 Raja-raja|Mazmur|Amsal|Pengkhotbah|Yesaya|Yeremia|Ratapan|Yehezkiel|Daniel|Hosea|Yoel|Amos|Mikha|Maleakhi|Matius|Markus|Lukas|Yohanes|Kisah Para Rasul|Roma|1 Korintus|2 Korintus|Galatia|Efesus|Filipi|Kolose|1 Tesalonika|2 Tesalonika|1 Timotius|2 Timotius|Titus|Filemon|Ibrani|Yakobus|1 Petrus|2 Petrus|1 Yohanes|2 Yohanes|3 Yohanes|Yudas|Wahyu)\s+\d+:\d+(?:[-–]\d+)?/i
+    );
+    return match ? match[0] : 'Perikop Kitab Suci yang sesuai dengan materi';
+  }
+
+  function getUnitElement(title) {
+    const normalized = String(title || '').toLowerCase();
+    if (/gereja|sakramen|hierarki|kaum awam|pastoral/.test(normalized)) return 'Gereja';
+    if (/yesus|mesias|juruselamat|kerajaan allah|roh kudus|allah tritunggal/.test(normalized)) return 'Yesus Kristus';
+    if (/masyarakat|hidup bersama|keberagaman|persaudaraan|bangsa|perintah allah/.test(normalized)) return 'Masyarakat';
+    return 'Pribadi Peserta Didik';
+  }
+
+  function getUnitTheme(title) {
+    const normalized = String(title || '').toLowerCase();
+    if (/doa/.test(normalized)) {
+      return {
+        value: 'syukur, ketekunan, dan kebiasaan berdoa',
+        application: 'Murid menyusun atau mempraktikkan doa sederhana sesuai materi dan tahap perkembangannya.'
+      };
+    }
+    if (/lingkungan|alam/.test(normalized)) {
+      return {
+        value: 'tanggung jawab dan kepedulian terhadap ciptaan',
+        application: 'Murid memilih tindakan nyata untuk merawat lingkungan rumah atau sekolah.'
+      };
+    }
+    if (/gereja|sakramen|hierarki|kaum awam|pastoral/.test(normalized)) {
+      return {
+        value: 'persekutuan, pelayanan, dan tanggung jawab umat',
+        application: 'Murid menghubungkan materi dengan satu bentuk pelayanan atau partisipasi yang sesuai konteks.'
+      };
+    }
+    if (/adil|keadilan|martabat|persaudaraan|keberagaman|masyarakat|bangsa|hidup bersama/.test(normalized)) {
+      return {
+        value: 'keadilan, solidaritas, penghormatan terhadap martabat, dan tanggung jawab sosial',
+        application: 'Murid merancang satu langkah yang adil, damai, dan menghargai sesama.'
+      };
+    }
+    if (/perjanjian lama|tokoh|israel/.test(normalized)) {
+      return {
+        value: 'iman, kepercayaan kepada Allah, dan kesetiaan melakukan yang baik',
+        application: 'Murid menyebut satu sikap iman dari kisah yang dipelajari dan cara menerapkannya.'
+      };
+    }
+    if (/yesus|mesias|juruselamat|kerajaan allah|roh kudus|allah tritunggal/.test(normalized)) {
+      return {
+        value: 'iman, kasih, dan tanggapan terhadap karya Allah',
+        application: 'Murid menghubungkan pesan tentang Yesus atau karya Allah dengan satu tindakan kasih.'
+      };
+    }
+    if (/panggilan|masa depan|otonom|berkembang|kemampuan/.test(normalized)) {
+      return {
+        value: 'tanggung jawab, pengembangan karunia, dan pilihan yang baik',
+        application: 'Murid menetapkan satu langkah belajar, tanggung jawab, atau pelayanan yang realistis.'
+      };
+    }
+    return {
+      value: 'iman, kasih, penghargaan terhadap sesama, dan tanggung jawab',
+      application: 'Murid memilih satu tindakan sederhana untuk menghidupi nilai materi dalam keseharian.'
+    };
+  }
+
+  function buildSingleUnitRppWordXml(rppSem, unit) {
+    const grade = Number(state.activeClass);
+    const idPeng = rppSem.identitasPengelola;
+    const title = String(unit.judul || 'Unit Pembelajaran').replace(/^Bab\s+\d+:\s*/i, '');
+    const chapterMatch = String(unit.judul || '').match(/^Bab\s+(\d+)/i);
+    const chapter = chapterMatch ? chapterMatch[1] : String(unit.unitKe || 1);
+    const scripture = getUnitScriptureReference(unit);
+    const theme = getUnitTheme(title);
+    const development = grade <= 2
+      ? 'Murid kelas awal SD belajar secara konkret melalui cerita, contoh, pengulangan, gerak, dan suasana aman.'
+      : grade <= 6
+        ? 'Murid SD mampu membaca atau menyimak teks pendek, berbagi pengalaman, dan mulai memberi alasan sederhana.'
+        : grade <= 9
+          ? 'Murid remaja awal sedang membangun identitas dan membutuhkan dialog yang aman, empatik, serta berbasis alasan.'
+          : 'Murid remaja akhir mampu menelaah sumber, menimbang sudut pandang, dan menghubungkan iman dengan persoalan nyata.';
+    const model = grade <= 2
+      ? 'Discovery Learning'
+      : grade <= 6
+        ? 'Problem-Based Learning'
+        : grade <= 9
+          ? 'Inquiry Learning'
+          : 'Problem-Based Learning';
+    const method = grade <= 2
+      ? 'Cerita bergambar, pengamatan, tanya jawab singkat, permainan peran, dan karya sederhana.'
+      : grade <= 6
+        ? 'Membaca terarah, diskusi kelompok, peta gagasan, karya kolaboratif, dan aksi nyata.'
+        : grade <= 9
+          ? 'Telaah Kitab Suci, studi kasus, diskusi terstruktur, presentasi, dan refleksi.'
+          : 'Inkuiri, analisis kasus, dialog kritis, presentasi berbasis sumber, dan rancangan aksi.';
+    const minutes = grade <= 6 ? 70 : grade <= 9 ? 80 : 90;
+    const lessonBlock = grade <= 6 ? 35 : grade <= 9 ? 40 : 45;
+    const openingMinutes = grade >= 10 ? 15 : 10;
+    const closingMinutes = grade >= 10 ? 15 : 10;
+    const coreMinutes = minutes - openingMinutes - closingMinutes;
+    const stepMinutes = grade <= 6 ? [8, 7, 15, 12, 8] : [10, 10, 18, 14, 8];
+    const unitIdentifikasi = unit.identifikasi || {};
+    const unitDesign = unit.desainPembelajaran || {};
+    const experience = unit.pengalamanBelajar || {};
+    const assessment = unit.asesmen || {};
+    const school = idPeng.satuanPendidikan &&
+      !/nama satuan pendidikan/i.test(idPeng.satuanPendidikan)
+      ? idPeng.satuanPendidikan
+      : (grade <= 6 ? 'SD Katolik (diisi sesuai sekolah)' : grade <= 9 ? 'SMP Katolik (diisi sesuai sekolah)' : 'SMA/SMK Katolik (diisi sesuai sekolah)');
+    const objective = unit.tujuanPembelajaran ||
+      'Peserta didik memahami materi "' + title + '", menghubungkannya dengan iman Katolik, dan menunjukkan satu tindakan nyata.';
+    const questions = grade <= 2
+      ? [
+        'Apa yang kamu lihat atau dengar dari materi "' + title + '"?',
+        'Apa pesan dari bacaan Kitab Suci ' + scripture + '?',
+        'Bagaimana kita dapat melakukan hal baik yang dipelajari di rumah atau sekolah?',
+        'Apa satu tindakan yang akan kamu coba?'
+      ]
+      : [
+        'Apa gagasan utama materi "' + title + '"?',
+        'Bagaimana perikop ' + scripture + ' menerangi materi tersebut?',
+        'Situasi nyata apa yang berkaitan dengan nilai yang dipelajari?',
+        'Tindakan apa yang dapat dilakukan dan mengapa tindakan itu sesuai dengan iman Katolik?'
+      ];
+    const reflectionRows = [
+      'Saya dapat menjelaskan gagasan utama materi "' + title + '".',
+      'Saya dapat menyebutkan pesan dari perikop ' + scripture + '.',
+      'Saya dapat menghubungkan materi dengan kehidupan sehari-hari.',
+      'Saya mendengarkan dan menghargai pendapat orang lain.',
+      'Saya memilih satu tindakan nyata untuk menghidupi nilai yang dipelajari.'
+    ];
+    const testQuestions = [
+      'Jelaskan gagasan utama materi "' + title + '".',
+      'Apa pesan pokok perikop ' + scripture + ' yang dipelajari?',
+      'Berikan satu contoh penerapan nilai materi ini di rumah, sekolah, Gereja, atau masyarakat.',
+      'Tindakan nyata apa yang akan kamu lakukan setelah pembelajaran?'
+    ];
+    const paragraphs = [];
+    const heading = function (text) {
+      paragraphs.push(wordParagraph(text, { bold: true, size: 26, color: '1B365D', keepNext: true, spaceAfter: 150 }));
+    };
+    const bullet = function (text) {
+      paragraphs.push(wordParagraph('• ' + text));
+    };
+    const keyValueRows = function (rows) {
+      return wordTable(rows.map(function (row) {
+        return [{ text: row[0], header: true }, { text: row[1] }];
+      }));
+    };
+    const termName = state.activeSemester === '1' ? 'Ganjil' : 'Genap';
+    const profileDimensions = [
+      ['Beriman, Bertakwa kepada Tuhan YME, & Berakhlak Mulia', 'Menanggapi Sabda Allah dengan syukur dan mewujudkan nilai ' + theme.value + '.'],
+      ['Bernalar Kritis', 'Mengidentifikasi gagasan utama, memahami sumber, dan menghubungkan materi dengan contoh yang sesuai.'],
+      ['Gotong Royong / Kolaborasi', 'Berbagi peran, menyimak, dan menyelesaikan kegiatan bersama dengan saling menghargai.'],
+      ['Komunikasi / Kreativitas / Mandiri', 'Menyampaikan pemahaman melalui lisan, tulisan, karya, atau refleksi serta memilih tindak lanjut yang realistis.']
+    ];
+
+    paragraphs.push(wordParagraph('RENCANA PELAKSANAAN PEMBELAJARAN (RPP)', {
+      bold: true, size: 30, color: '1B365D', alignment: 'center', keepNext: true, spaceAfter: 100
+    }));
+    paragraphs.push(wordParagraph('PEMBELAJARAN MENDALAM (DEEP LEARNING)', {
+      bold: true, size: 24, alignment: 'center', keepNext: true
+    }));
+    paragraphs.push(wordParagraph(title.toUpperCase(), {
+      bold: true, size: 28, color: '1B365D', alignment: 'center', keepNext: true
+    }));
+    paragraphs.push(wordParagraph(
+      'Bab ' + chapter + ' • Kelas ' + state.activeClass + ' • Semester ' + termName,
+      { alignment: 'center', spaceAfter: 240 }
+    ));
+
+    heading('A. IDENTITAS RENCANA PEMBELAJARAN');
+    paragraphs.push(wordTable([
+      [{ text: 'Komponen', header: true }, { text: 'Keterangan', header: true }],
+      [{ text: 'Nama Penyusun', header: true }, { text: idPeng.penyusun || 'Guru Pendidikan Agama Katolik' }],
+      [{ text: 'Nama Sekolah', header: true }, { text: school }],
+      [{ text: 'Fase / Kelas / Semester', header: true }, { text: rppSem.faseKelasSemester + ' (' + termName + ')' }],
+      [{ text: 'Mata Pelajaran', header: true }, { text: 'Pendidikan Agama Katolik dan Budi Pekerti' }],
+      [{ text: 'Elemen / Pokok Bahasan', header: true }, { text: getUnitElement(title) + ' / ' + title }],
+      [{ text: 'Materi Utama', header: true }, { text: 'Bab ' + chapter + ': ' + title }],
+      [{ text: 'Pendekatan / Model', header: true }, { text: 'Deep Learning (Mindful, Meaningful, Joyful) / ' + model }],
+      [{ text: 'Alokasi Waktu', header: true }, { text: '1 pertemuan (2 × ' + lessonBlock + ' menit = ' + minutes + ' menit)' }]
+    ]));
+
+    heading('B. KESIAPAN MURID (Diferensiasi & Profil Belajar)');
+    bullet('Pengetahuan Awal: ' + (unitIdentifikasi.kesiapan || 'Guru menggali pengalaman dan pemahaman awal murid tentang materi.'));
+    bullet('Pemahaman Awal: Murid mungkin telah mengenal sebagian gagasan "' + title + '"; guru menelusuri pemahaman dan pertanyaan yang masih perlu didalami.');
+    bullet('Minat Belajar: Cerita, contoh nyata, dialog, dan kegiatan berkarya yang sesuai tahap perkembangan.');
+    bullet('Latar Belakang Perkembangan Murid: ' + development);
+    bullet('Diferensiasi Visual: Gambar, peta gagasan, infografik, atau media yang sesuai usia dan akses belajar.');
+    bullet('Diferensiasi Auditori: ' + (grade <= 6 ? 'Cerita, lagu rohani, tanya jawab, dan pembacaan Kitab Suci terbimbing.' : 'Diskusi, sharing pengalaman, telaah Kitab Suci, dan presentasi.'));
+    bullet('Diferensiasi Kinestetik: ' + (grade <= 6 ? 'Permainan peran, gerak, simulasi, atau karya sederhana.' : 'Studi kasus, simulasi, perancangan proyek, atau aksi kolaboratif.'));
+    bullet('Kebutuhan Diferensiasi: Sediakan instruksi bertahap dan pilihan respons lisan, tertulis, visual, atau praktik; jaga ruang belajar aman dan tidak memaksa murid membuka pengalaman sensitif.');
+
+    heading('C. KARAKTERISTIK MATERI');
+    bullet('Pengetahuan Utama: ' + (unitIdentifikasi.karakteristik || 'Pendalaman materi "' + title + '" melalui buku ajar dan sumber iman yang sesuai.'));
+    bullet('Tujuan / Pokok Ajaran: ' + objective);
+    bullet('Konsep Peran / Nilai Iman: ' + theme.value + '.');
+    bullet('Relevansi Nyata: ' + theme.application);
+
+    heading('D. IDENTIFIKASI DIMENSI PROFIL PELAJAR PANCASILA');
+    profileDimensions.forEach(function (item, index) {
+      paragraphs.push(wordParagraph((index + 1) + '. ' + item[0] + ': ' + item[1]));
+    });
+
+    heading('E. DESAIN PEMBELAJARAN MENDALAM');
+    bullet('Tujuan Pembelajaran: ' + objective);
+    bullet('Indikator Ketercapaian Tujuan Pembelajaran (IKTP): murid mampu (1) menjelaskan gagasan utama materi; (2) menyebutkan pesan perikop ' + scripture + '; (3) memberi contoh penerapan; (4) menyampaikan satu tindakan nyata; dan (5) berpartisipasi dengan menghargai orang lain.');
+    bullet('Metode Pembelajaran: ' + method);
+    bullet('Model Pembelajaran: ' + model + ', dipadukan dengan pendekatan kateketik dan pedagogi reflektif—pengalaman, pendalaman Sabda, tanggapan iman, dan tindakan.');
+    bullet('Mindful Learning: Doa/hening singkat, menyimak dengan penuh perhatian, dan mengenali pemahaman serta respons diri.');
+    bullet('Meaningful Learning: Menghubungkan materi, perikop ' + scripture + ', dan situasi nyata murid.');
+    bullet('Joyful Learning: Kegiatan interaktif, pilihan cara berekspresi, kerja kelompok, dan apresiasi yang menguatkan.');
+    bullet('Kemitraan Pembelajaran Interdisipliner: ' + (unitIdentifikasi.lintasDisiplin || 'Bahasa Indonesia, Pendidikan Pancasila, dan Seni/IPAS atau mata pelajaran terkait sesuai topik.') + ' Keluarga/wali dan komunitas Gereja dapat mendukung percakapan atau aksi sesuai konteks.');
+
+    heading('F. LANGKAH-LANGKAH PEMBELAJARAN');
+    paragraphs.push(wordParagraph('1. Kegiatan Awal (' + openingMinutes + ' Menit) — Mindful & Joyful Learning', { bold: true }));
+    bullet('Guru menyapa, mengecek kesiapan murid, dan memimpin doa pembuka.');
+    bullet('Guru mengajak murid melakukan hening atau ice breaking/lagu rohani singkat yang sesuai usia.');
+    bullet('Apersepsi menghubungkan pengalaman awal dengan materi "' + title + '"; guru mengajukan dua pertanyaan pemantik.');
+    bullet('Guru menyampaikan tujuan dan manfaat pembelajaran dengan bahasa yang sesuai kelas.');
+    paragraphs.push(wordParagraph('2. Kegiatan Inti (' + coreMinutes + ' Menit) — ' + model + ' & Deep Learning', { bold: true }));
+    paragraphs.push(wordParagraph('Sintak 1 — Orientasi Masalah / Pengamatan (Memahami) (' + stepMinutes[0] + ' menit)', { bold: true }));
+    bullet('Guru menyajikan pengalaman, gambar, kutipan, atau situasi terkait "' + title + '". Murid mengamati dan menyampaikan hal yang telah diketahui atau ingin ditanyakan.');
+    paragraphs.push(wordParagraph('Sintak 2 — Pengorganisasian Belajar (Memahami) (' + stepMinutes[1] + ' menit)', { bold: true }));
+    bullet('Guru membagi tugas/pasangan dan membimbing pembacaan ' + scripture + '. Gunakan teks Kitab Suci sesuai konteks serta penjelasan yang tepat usia.');
+    bullet('Pendalaman materi: ' + (experience.memahami || 'Murid membaca materi dan mencatat gagasan penting dengan bimbingan guru.'));
+    paragraphs.push(wordParagraph('Sintak 3 — Investigasi Mandiri dan Kelompok / Pendalaman Iman (Mengaplikasi) (' + stepMinutes[2] + ' menit)', { bold: true }));
+    bullet('Murid menelaah materi dan sumber, berdialog, lalu merumuskan jawaban dengan dukungan guru sesuai kebutuhan.');
+    questions.forEach(function (question) { bullet(question); });
+    paragraphs.push(wordParagraph('Sintak 4 — Pengembangan & Presentasi Hasil / Karya (Menganalisis & Mengevaluasi) (' + stepMinutes[3] + ' menit)', { bold: true }));
+    bullet('Murid mengembangkan peta gagasan, karya, respons kasus, atau rancangan aksi. Kegiatan aplikasi: ' + (experience.mengaplikasi || theme.application));
+    bullet('Murid menyampaikan hasil secara lisan, tertulis, atau melalui karya; teman memberi tanggapan santun.');
+    paragraphs.push(wordParagraph('Sintak 5 — Refleksi (Reflecting) (' + stepMinutes[4] + ' menit)', { bold: true }));
+    bullet('Guru meneguhkan pesan iman dan mengajak murid merefleksikan pemahaman, perasaan, serta satu komitmen. Refleksi: ' + (experience.merefleksi || 'Apa pesan iman yang dipahami dan bagaimana menghidupinya?'));
+    paragraphs.push(wordParagraph('3. Kegiatan Penutup (' + closingMinutes + ' Menit) — Evaluasi & Aksi Nyata', { bold: true }));
+    bullet('Guru memberi apresiasi dan umpan balik positif berdasarkan bukti belajar.');
+    bullet('Guru dan murid merangkum gagasan utama serta nilai iman.');
+    bullet('Tugas Mandiri (Aksi Nyata): ' + theme.application);
+    bullet('Doa penutup dan salam.');
+
+    heading('G. ASESMEN PEMBELAJARAN');
+    bullet('Assessment as Learning: Jurnal refleksi diri pada Lampiran 1; murid menilai pemahaman dan komitmen, bukan kesalehan pribadi.');
+    bullet('Assessment for Learning: Observasi diskusi, partisipasi, tanggung jawab, dan presentasi/karya. Acuan asesmen proses: ' + (assessment.proses || 'Catat bukti belajar dan berikan umpan balik formatif.'));
+    bullet('Assessment of Learning: Tes tertulis/lisan sesuai usia atau unjuk kerja. Acuan asesmen akhir: ' + (assessment.akhir || 'Ukur pemahaman, penerapan, dan refleksi murid.'));
+    testQuestions.forEach(function (question, index) { bullet((index + 1) + '. ' + question); });
+
+    heading('LAMPIRAN 1: RUBRIK DAN INSTRUMEN ASESMEN');
+    paragraphs.push(wordParagraph('A. Jurnal Refleksi Diri Murid (Self-Assessment)', { bold: true, keepNext: true }));
+    paragraphs.push(wordParagraph('Petunjuk: beri tanda centang pada satu pilihan yang paling sesuai. Guru dapat membacakan pernyataan.'));
+    const reflectionTable = [[
+      { text: 'Pernyataan Refleksi Diri', header: true },
+      { text: 'Belum Memahami (1)', header: true },
+      { text: 'Mulai Memahami (2)', header: true },
+      { text: 'Sangat Memahami (3)', header: true }
+    ]];
+    reflectionRows.forEach(function (statement) {
+      reflectionTable.push([
+        { text: statement },
+        { text: '[   ]' },
+        { text: '[   ]' },
+        { text: '[   ]' }
+      ]);
+    });
+    paragraphs.push(wordTable(reflectionTable, [5000, 1667, 1667, 1666]));
+    paragraphs.push(wordParagraph('B. Rubrik Observasi Diskusi dan Presentasi/Aktivitas Kelompok', { bold: true, keepNext: true }));
+    paragraphs.push(wordTable([
+      [
+        { text: 'Aspek Penilaian', header: true },
+        { text: 'Skor 1 (Kurang)', header: true },
+        { text: 'Skor 2 (Cukup)', header: true },
+        { text: 'Skor 3 (Baik)', header: true },
+        { text: 'Skor 4 (Sangat Baik)', header: true }
+      ],
+      [
+        { text: 'Kerja Sama Kelompok' },
+        { text: 'Belum terlibat; perlu pendampingan intensif.' },
+        { text: 'Terlibat setelah beberapa kali diarahkan.' },
+        { text: 'Bekerja sama dan menghargai giliran.' },
+        { text: 'Aktif membantu dan memberi ruang kepada anggota lain.' }
+      ],
+      [
+        { text: 'Komunikasi Presentasi' },
+        { text: 'Gagasan belum tersampaikan meski sudah dibantu.' },
+        { text: 'Menyampaikan sebagian gagasan dengan bantuan.' },
+        { text: 'Menyampaikan gagasan utama dengan cukup jelas.' },
+        { text: 'Menyampaikan gagasan dengan jelas dan menanggapi secara santun.' }
+      ],
+      [
+        { text: 'Tanggung Jawab Tugas' },
+        { text: 'Tugas belum dimulai dan perlu pendampingan intensif.' },
+        { text: 'Menyelesaikan sebagian tugas dengan pengingat.' },
+        { text: 'Menyelesaikan tugas sesuai peran dan arahan.' },
+        { text: 'Tekun menyelesaikan tugas dan menjaga mutu karya.' }
+      ]
+    ], [1800, 2050, 2050, 2050, 2050]));
+
+    heading('LAMPIRAN 2: BAHAN AJAR RINGKAS (Materi Kelas ' + state.activeClass + ')');
+    const materialSummary = [
+      'Pokok materi: ' + title + '. ' + objective,
+      'Kitab Suci: ' + scripture + '. Guru membaca perikop dalam konteksnya dan menjelaskan istilah sesuai usia.',
+      'Pokok nilai iman: ' + theme.value + '.',
+      'Relevansi dan aksi nyata: ' + theme.application
+    ];
+    if (rppSem.regulasi && rppSem.regulasi.length > 0) {
+      materialSummary.push('Rujukan pembelajaran: ' + rppSem.regulasi[0]);
+    }
+    materialSummary.forEach(function (item, index) {
+      paragraphs.push(wordParagraph((index + 1) + '. ' + item));
+    });
+
+    const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + paragraphs.join('') +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/>' +
+      '</w:sectPr></w:body></w:document>';
+    return xml;
+  }
+
   function crc32(bytes) {
     let crc = 0xFFFFFFFF;
     for (let i = 0; i < bytes.length; i += 1) {
@@ -1193,6 +1523,35 @@
 
     const banner = document.getElementById('download-status-banner');
     const msg = 'Berhasil mengunduh dokumen "' + filename + '" (lengkap semua unit & pengesahan).';
+    if (banner) {
+      banner.textContent = msg;
+      banner.classList.remove('hidden');
+    }
+    showToast(msg, 'success');
+  }
+
+  function handleDownloadUnitRpp() {
+    const rppSem = getActiveRpp();
+    const units = rppSem.units || [];
+    const unitIndex = state.activeUnitIndexByPlan[activePlanKey()] || 0;
+    const unit = units[unitIndex];
+    if (!unit) {
+      showToast('Belum ada materi untuk dibuatkan RPP pada pilihan kelas dan semester ini.', 'error');
+      return;
+    }
+
+    const safeTitle = String(unit.judul || 'materi')
+      .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+    const filename = 'RPP-SabdaKelas-Kelas-' + state.activeClass +
+      '-Semester-' + state.activeSemester + '-' + safeTitle + '.docx';
+    const docx = buildDocxBlob(buildSingleUnitRppWordXml(rppSem, unit));
+    triggerBlobDownload(docx, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename);
+
+    const banner = document.getElementById('download-status-banner');
+    const msg = 'Berhasil mengunduh RPP untuk "' + unit.judul + '" (' +
+      rppSem.faseKelasSemester + ', Semester ' + (state.activeSemester === '1' ? 'Ganjil' : 'Genap') + ').';
     if (banner) {
       banner.textContent = msg;
       banner.classList.remove('hidden');
@@ -1986,6 +2345,9 @@
     // RPP download & print
     document.getElementById('download-rpp-doc-btn').addEventListener('click', function () {
       handleDownloadRpp();
+    });
+    document.getElementById('download-rpp-unit-doc-btn').addEventListener('click', function () {
+      handleDownloadUnitRpp();
     });
     document.getElementById('print-rpp-btn').addEventListener('click', function () {
       window.print();

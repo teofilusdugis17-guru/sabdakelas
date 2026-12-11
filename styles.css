@@ -1478,6 +1478,12 @@ code {
   gap: 0.6rem;
 }
 
+.rpp-download-hint {
+  margin: -0.5rem 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 .inline-status {
   margin-bottom: 1.25rem;
   padding: 0.85rem 1.1rem;

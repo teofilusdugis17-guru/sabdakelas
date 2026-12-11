@@ -1003,6 +1003,9 @@
             <button type="button" class="btn btn-primary" id="download-rpp-doc-btn">
               <svg class="ui-icon" aria-hidden="true"><use href="#icon-download"></use></svg>Unduh RPP (.docx)
             </button>
+            <button type="button" class="btn btn-outline" id="download-rpp-unit-doc-btn">
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-download"></use></svg>Unduh RPP Materi Terpilih (.docx)
+            </button>
             <button type="button" class="btn btn-outline" id="print-rpp-btn">
               <svg class="ui-icon" aria-hidden="true"><use href="#icon-printer"></use></svg>Cetak / PDF
             </button>
@@ -1010,6 +1013,9 @@
         </div>
 
         <div id="download-status-banner" class="inline-status hidden" role="status" aria-live="polite"></div>
+        <p id="rpp-unit-download-hint" class="rpp-download-hint no-print" aria-live="polite">
+          Pilih tab materi di bagian unit pembelajaran untuk mengunduh RPP per materi.
+        </p>
 
         <div class="form-grid-2 rpp-selection-bar no-print" role="group" aria-label="Pilih RPP per kelas dan semester">
           <div class="form-group">
@@ -1638,7 +1644,7 @@
 
   <script defer src="rpp-books.js"></script>
   <script defer src="seed-data.js"></script>
-  <script defer src="app.js?v=word-docx-fix2-20261211"></script>
+  <script defer src="app.js?v=rpp-per-materi-20261211-v2"></script>
   <script defer src="jurnal-kelas.js?v=journal-20261211-2"></script>
   <script defer src="sabda-hari-ini.js?v=icons-20261209"></script>
 </body>

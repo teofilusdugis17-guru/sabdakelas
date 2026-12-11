@@ -4804,7 +4804,7 @@ code {
           </div>
           <div class="rpp-download-actions no-print">
             <button type="button" class="btn btn-primary" id="download-rpp-doc-btn">
-              <svg class="ui-icon" aria-hidden="true"><use href="#icon-download"></use></svg>Unduh RPP (.doc)
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-download"></use></svg>Unduh RPP (.docx)
             </button>
             <button type="button" class="btn btn-outline" id="print-rpp-btn">
               <svg class="ui-icon" aria-hidden="true"><use href="#icon-printer"></use></svg>Cetak / PDF
@@ -7395,95 +7395,276 @@ code {
   }
 
   /* ========================================================================
-     Unduh RPP Semester Lengkap (.doc) + Cetak
+     Unduh RPP Semester Lengkap (.docx) + Cetak
      ======================================================================== */
-  function buildRppWordHtml(rppSem) {
+  function escapeWordXml(value) {
+    return String(value == null ? '' : value)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function wordParagraph(value, options) {
+    const config = options || {};
+    const lines = String(value == null ? '' : value).split(/\r\n|\r|\n/);
+    const runProperties = [
+      config.bold ? '<w:b/>' : '',
+      config.size ? '<w:sz w:val="' + config.size + '"/><w:szCs w:val="' + config.size + '"/>' : '',
+      config.color ? '<w:color w:val="' + config.color + '"/>' : '',
+      '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>'
+    ].join('');
+    const runs = lines.map(function (line, index) {
+      return (index ? '<w:r><w:br/></w:r>' : '') +
+        '<w:r><w:rPr>' + runProperties + '</w:rPr><w:t xml:space="preserve">' +
+        escapeWordXml(line) + '</w:t></w:r>';
+    }).join('');
+    const paragraphProperties = [
+      config.alignment ? '<w:jc w:val="' + config.alignment + '"/>' : '',
+      config.keepNext ? '<w:keepNext/>' : '',
+      '<w:spacing w:after="' + (config.spaceAfter == null ? 120 : config.spaceAfter) + '"/>'
+    ].join('');
+    return '<w:p><w:pPr>' + paragraphProperties + '</w:pPr>' + runs + '</w:p>';
+  }
+
+  function wordTable(rows, columnWidths) {
+    const widths = columnWidths || [3000, 7000];
+    const borders = '<w:tblBorders>' +
+      '<w:top w:val="single" w:sz="4" w:color="C9BFA9"/>' +
+      '<w:left w:val="single" w:sz="4" w:color="C9BFA9"/>' +
+      '<w:bottom w:val="single" w:sz="4" w:color="C9BFA9"/>' +
+      '<w:right w:val="single" w:sz="4" w:color="C9BFA9"/>' +
+      '<w:insideH w:val="single" w:sz="4" w:color="C9BFA9"/>' +
+      '<w:insideV w:val="single" w:sz="4" w:color="C9BFA9"/>' +
+      '</w:tblBorders>';
+    const grid = widths.map(function (width) {
+      return '<w:gridCol w:w="' + width + '"/>';
+    }).join('');
+    const tableRows = rows.map(function (row) {
+      const cells = row.map(function (cell, cellIndex) {
+        const span = cell.span || 1;
+        const width = span > 1
+          ? widths.slice(cellIndex, cellIndex + span).reduce(function (sum, item) { return sum + item; }, 0)
+          : widths[cellIndex];
+        const cellProperties = '<w:tcW w:w="' + width + '" w:type="dxa"/>' +
+          (span > 1 ? '<w:gridSpan w:val="' + span + '"/>' : '') +
+          (cell.header ? '<w:shd w:fill="F3EFE6"/>' : '');
+        return '<w:tc><w:tcPr>' + cellProperties + '</w:tcPr>' +
+          wordParagraph(cell.text, { bold: Boolean(cell.header) }) + '</w:tc>';
+      }).join('');
+      return '<w:tr>' + cells + '</w:tr>';
+    }).join('');
+    return '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>' + borders +
+      '<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + grid +
+      '</w:tblGrid>' + tableRows + '</w:tbl>';
+  }
+
+  function buildRppWordXml(rppSem) {
     const idPeng = rppSem.identitasPengelola;
-    const nlToBr = function (str) {
-      return escapeHtml(str).replace(/\n/g, '<br/>');
+    const paragraphs = [];
+    const headings = [
+      { text: '1. Identitas Perangkat & Pengelola' },
+      { text: '2. Regulasi, Rujukan, Capaian Pembelajaran & Dimensi Profil Lulusan' },
+      { text: '3. Rincian Unit Pembelajaran' },
+      { text: '4. Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) & Penilaian Proses' },
+      { text: '5. Lembar Pengesahan' }
+    ];
+    const heading = function (text) {
+      return wordParagraph(text, { bold: true, size: 26, color: '1B365D', keepNext: true, spaceAfter: 160 });
+    };
+    const labelValue = function (label, value) {
+      return [{ text: label, header: true }, { text: value }];
     };
 
-    const unitsHtml = (rppSem.units || [])
-      .map(function (u, idx) {
-        const unitNum = u.unitKe || idx + 1;
-        return (
-          '<h3>UNIT ' + unitNum + ': ' + escapeHtml(u.judul) + ' (' + escapeHtml(u.alokasi) + ')</h3>' +
-          '<p><strong>Tujuan Pembelajaran:</strong><br/>' + nlToBr(u.tujuanPembelajaran) + '</p>' +
-          '<table>' +
-          '<tr><th colspan="2">A. Identifikasi</th></tr>' +
-          '<tr><th>Kesiapan Peserta Didik</th><td>' + nlToBr(u.identifikasi.kesiapan) + '</td></tr>' +
-          '<tr><th>Karakteristik Materi</th><td>' + nlToBr(u.identifikasi.karakteristik) + '</td></tr>' +
-          '<tr><th>Lintas Disiplin</th><td>' + nlToBr(u.identifikasi.lintasDisiplin) + '</td></tr>' +
-          '<tr><th colspan="2">B. Desain Pembelajaran</th></tr>' +
-          '<tr><th>Tujuan Spesifik</th><td>' + nlToBr(u.desainPembelajaran.tujuan) + '</td></tr>' +
-          '<tr><th>Praktik Pedagogis</th><td>' + nlToBr(u.desainPembelajaran.pedagogis) + '</td></tr>' +
-          '<tr><th>Kemitraan</th><td>' + nlToBr(u.desainPembelajaran.kemitraan) + '</td></tr>' +
-          '<tr><th colspan="2">C. Pengalaman Belajar Mendalam</th></tr>' +
-          '<tr><th>1. Kegiatan Awal</th><td>' + nlToBr(u.pengalamanBelajar.awal) + '</td></tr>' +
-          '<tr><th>2. Memahami</th><td>' + nlToBr(u.pengalamanBelajar.memahami) + '</td></tr>' +
-          '<tr><th>3. Mengaplikasi</th><td>' + nlToBr(u.pengalamanBelajar.mengaplikasi) + '</td></tr>' +
-          '<tr><th>4. Merefleksi</th><td>' + nlToBr(u.pengalamanBelajar.merefleksi) + '</td></tr>' +
-          '<tr><th>5. Kegiatan Penutup</th><td>' + nlToBr(u.pengalamanBelajar.penutup) + '</td></tr>' +
-          '<tr><th colspan="2">D. Asesmen Pembelajaran</th></tr>' +
-          '<tr><th>Asesmen Awal</th><td>' + nlToBr(u.asesmen.awal) + '</td></tr>' +
-          '<tr><th>Asesmen Proses</th><td>' + nlToBr(u.asesmen.proses) + '</td></tr>' +
-          '<tr><th>Asesmen Akhir</th><td>' + nlToBr(u.asesmen.akhir) + '</td></tr>' +
-          '</table>'
-        );
-      })
-      .join('<br/>');
+    paragraphs.push(wordParagraph('RPP SEMESTER PEMBELAJARAN MENDALAM — SABDAKELAS', {
+      bold: true, size: 32, color: '1B365D', alignment: 'center', keepNext: true, spaceAfter: 160
+    }));
+    paragraphs.push(wordParagraph(
+      'Pendidikan Agama Katolik dan Budi Pekerti | ' + rppSem.faseKelasSemester + ' | TA ' + rppSem.tahunPelajaran,
+      { bold: true, alignment: 'center', spaceAfter: 240 }
+    ));
 
-    return (
-      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
-      'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
-      'xmlns="http://www.w3.org/TR/REC-html40">' +
-      '<head><meta charset="utf-8"><title>RPP Semester Pembelajaran Mendalam - SabdaKelas</title>' +
-      '<style>' +
-      'body { font-family: Calibri, Arial, sans-serif; color: #1E242B; line-height: 1.5; font-size: 11pt; }' +
-      'h1 { color: #1B365D; font-size: 15.5pt; margin-bottom: 3pt; }' +
-      'h2 { color: #1B365D; font-size: 12.5pt; border-bottom: 1.5pt solid #C88A2B; padding-bottom: 3pt; margin-top: 14pt; }' +
-      'h3 { color: #2C5E8A; font-size: 11.5pt; margin-top: 12pt; margin-bottom: 4pt; }' +
-      'table { width: 100%; border-collapse: collapse; margin-top: 6pt; margin-bottom: 8pt; }' +
-      'th, td { border: 1pt solid #C9BFA9; padding: 5pt 7pt; text-align: left; vertical-align: top; }' +
-      'th { width: 28%; background-color: #F3EFE6; color: #1B365D; }' +
-      '.sign-table td { border: none; width: 50%; padding: 8pt 10pt; }' +
-      '</style></head><body>' +
-      '<h1>RPP SEMESTER PEMBELAJARAN MENDALAM — SABDAKELAS</h1>' +
-      '<p><strong>Pendidikan Agama Katolik dan Budi Pekerti</strong> | ' + escapeHtml(rppSem.faseKelasSemester) + ' | TA ' + escapeHtml(rppSem.tahunPelajaran) + '</p>' +
-      '<h2>1. Identitas Perangkat &amp; Pengelola</h2>' +
-      '<table>' +
-      '<tr><th>Penyusun</th><td>' + escapeHtml(idPeng.penyusun) + '</td></tr>' +
-      '<tr><th>Status Kepegawaian</th><td>' + escapeHtml(idPeng.status) + '</td></tr>' +
-      '<tr><th>Satuan Pendidikan</th><td>' + escapeHtml(idPeng.satuanPendidikan) + '</td></tr>' +
-      '<tr><th>No. HP / Kontak</th><td>' + escapeHtml(idPeng.kontak) + '</td></tr>' +
-      '<tr><th>Kolaborator AI</th><td>' + escapeHtml(idPeng.kolaboratorAI) + '</td></tr>' +
-      '<tr><th>Jenjang / Fase</th><td>' + escapeHtml(rppSem.jenjang) + ' — ' + escapeHtml(rppSem.faseKelasSemester) + '</td></tr>' +
-      '<tr><th>Tahun Pelajaran</th><td>' + escapeHtml(rppSem.tahunPelajaran) + '</td></tr>' +
-      '<tr><th>Alokasi Semester</th><td>' + escapeHtml(rppSem.alokasiSemester) + '</td></tr>' +
-      '</table>' +
-      '<h2>2. Regulasi, Rujukan, Capaian Pembelajaran &amp; Dimensi Profil Lulusan</h2>' +
-      '<p><strong>Regulasi &amp; Rujukan:</strong></p><ul>' +
-      rppSem.regulasi.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') +
-      '</ul><p><strong>Capaian Pembelajaran:</strong></p><ul>' +
-      rppSem.capaianPembelajaran.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') +
-      '</ul><p><strong>Dimensi Profil Lulusan:</strong> ' + escapeHtml(rppSem.dimensiProfilLulusan.join(', ')) + '</p>' +
-      '<h2>3. Rincian Unit Pembelajaran</h2>' +
-      unitsHtml +
-      '<h2>4. Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) &amp; Penilaian Proses</h2>' +
-      '<ul>' + rppSem.kktp.map(function (k) { return '<li>' + escapeHtml(k) + '</li>'; }).join('') + '</ul>' +
-      '<table>' +
-      '<tr><th>Refleksi Guru</th><td>' + nlToBr(rppSem.penilaianProses.refleksiGuru) + '</td></tr>' +
-      '<tr><th>Umpan Balik Murid</th><td>' + nlToBr(rppSem.penilaianProses.umpanBalikMurid) + '</td></tr>' +
-      '<tr><th>Supervisi Akademik</th><td>' + nlToBr(rppSem.penilaianProses.supervisi) + '</td></tr>' +
-      '</table>' +
-      '<h2>5. Lembar Pengesahan</h2>' +
-      '<table class="sign-table"><tr>' +
-      '<td>Mengetahui,<br/><strong>' + escapeHtml(rppSem.pengesahan.kepalaSekolah) + '</strong><br/><br/><br/><br/>' +
-      escapeHtml(rppSem.pengesahan.nipKepalaSekolah) + '</td>' +
-      '<td>' + escapeHtml(rppSem.pengesahan.tempatTanggal) + '<br/><strong>Guru Mata Pelajaran / Penyusun</strong><br/><br/><br/><br/>' +
-      '<u><strong>' + escapeHtml(idPeng.penyusun) + '</strong></u><br/>' + escapeHtml(idPeng.satuanPendidikan) + '</td>' +
-      '</tr></table></body></html>'
-    );
+    paragraphs.push(heading(headings[0]));
+    paragraphs.push(wordTable([
+      labelValue('Penyusun', idPeng.penyusun),
+      labelValue('Status Kepegawaian', idPeng.status),
+      labelValue('Satuan Pendidikan', idPeng.satuanPendidikan),
+      labelValue('No. HP / Kontak', idPeng.kontak),
+      labelValue('Kolaborator AI', idPeng.kolaboratorAI),
+      labelValue('Jenjang / Fase', rppSem.jenjang + ' — ' + rppSem.faseKelasSemester),
+      labelValue('Tahun Pelajaran', rppSem.tahunPelajaran),
+      labelValue('Alokasi Semester', rppSem.alokasiSemester)
+    ]));
+
+    paragraphs.push(heading(headings[1]));
+    paragraphs.push(wordParagraph('Regulasi & Rujukan', { bold: true, keepNext: true }));
+    (rppSem.regulasi || []).forEach(function (item) {
+      paragraphs.push(wordParagraph('• ' + item));
+    });
+    paragraphs.push(wordParagraph('Capaian Pembelajaran', { bold: true, keepNext: true }));
+    (rppSem.capaianPembelajaran || []).forEach(function (item) {
+      paragraphs.push(wordParagraph('• ' + item));
+    });
+    paragraphs.push(wordParagraph(
+      'Dimensi Profil Lulusan: ' + (rppSem.dimensiProfilLulusan || []).join(', '),
+      { spaceAfter: 240 }
+    ));
+
+    paragraphs.push(heading(headings[2]));
+    (rppSem.units || []).forEach(function (unit, index) {
+      paragraphs.push(wordParagraph(
+        'UNIT ' + (unit.unitKe || index + 1) + ': ' + unit.judul + ' (' + unit.alokasi + ')',
+        { bold: true, size: 23, color: '2C5E8A', keepNext: true }
+      ));
+      paragraphs.push(wordParagraph('Tujuan Pembelajaran', { bold: true, keepNext: true }));
+      paragraphs.push(wordParagraph(unit.tujuanPembelajaran, { spaceAfter: 180 }));
+      paragraphs.push(wordTable([
+        [{ text: 'A. Identifikasi', span: 2, header: true }],
+        labelValue('Kesiapan Peserta Didik', unit.identifikasi.kesiapan),
+        labelValue('Karakteristik Materi', unit.identifikasi.karakteristik),
+        labelValue('Lintas Disiplin', unit.identifikasi.lintasDisiplin),
+        [{ text: 'B. Desain Pembelajaran', span: 2, header: true }],
+        labelValue('Tujuan Spesifik', unit.desainPembelajaran.tujuan),
+        labelValue('Praktik Pedagogis', unit.desainPembelajaran.pedagogis),
+        labelValue('Kemitraan', unit.desainPembelajaran.kemitraan),
+        [{ text: 'C. Pengalaman Belajar Mendalam', span: 2, header: true }],
+        labelValue('1. Kegiatan Awal', unit.pengalamanBelajar.awal),
+        labelValue('2. Memahami', unit.pengalamanBelajar.memahami),
+        labelValue('3. Mengaplikasi', unit.pengalamanBelajar.mengaplikasi),
+        labelValue('4. Merefleksi', unit.pengalamanBelajar.merefleksi),
+        labelValue('5. Kegiatan Penutup', unit.pengalamanBelajar.penutup),
+        [{ text: 'D. Asesmen Pembelajaran', span: 2, header: true }],
+        labelValue('Asesmen Awal', unit.asesmen.awal),
+        labelValue('Asesmen Proses', unit.asesmen.proses),
+        labelValue('Asesmen Akhir', unit.asesmen.akhir)
+      ]));
+    });
+
+    paragraphs.push(heading(headings[3]));
+    (rppSem.kktp || []).forEach(function (item) {
+      paragraphs.push(wordParagraph('• ' + item));
+    });
+    paragraphs.push(wordTable([
+      labelValue('Refleksi Guru', rppSem.penilaianProses.refleksiGuru),
+      labelValue('Umpan Balik Murid', rppSem.penilaianProses.umpanBalikMurid),
+      labelValue('Supervisi Akademik', rppSem.penilaianProses.supervisi)
+    ]));
+
+    paragraphs.push(heading(headings[4]));
+    paragraphs.push(wordTable([
+      [
+        { text: 'Mengetahui,\n' + rppSem.pengesahan.kepalaSekolah + '\n\n\n\n' + rppSem.pengesahan.nipKepalaSekolah },
+        { text: rppSem.pengesahan.tempatTanggal + '\nGuru Mata Pelajaran / Penyusun\n\n\n\n' +
+          idPeng.penyusun + '\n' + idPeng.satuanPendidikan }
+      ]
+    ], [5000, 5000]));
+
+    const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:body>' + paragraphs.join('') +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+      '<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/>' +
+      '</w:sectPr></w:body></w:document>';
+    return xml;
+  }
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc ^= bytes[i];
+      for (let bit = 0; bit < 8; bit += 1) {
+        crc = (crc >>> 1) ^ ((crc & 1) ? 0xEDB88320 : 0);
+      }
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildDocxBlob(documentXml) {
+    const encoder = new TextEncoder();
+    const files = [
+      {
+        name: '[Content_Types].xml',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+          '</Types>'
+      },
+      {
+        name: '_rels/.rels',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+          '</Relationships>'
+      },
+      { name: 'word/document.xml', content: documentXml }
+    ];
+    const localParts = [];
+    const centralParts = [];
+    let localOffset = 0;
+
+    files.forEach(function (file) {
+      const nameBytes = encoder.encode(file.name);
+      const dataBytes = encoder.encode(file.content);
+      const checksum = crc32(dataBytes);
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const localView = new DataView(localHeader.buffer);
+      localView.setUint32(0, 0x04034B50, true);
+      localView.setUint16(4, 20, true);
+      localView.setUint16(6, 0x0800, true);
+      localView.setUint16(8, 0, true);
+      localView.setUint16(10, 0, true);
+      localView.setUint16(12, 0x0021, true);
+      localView.setUint32(14, checksum, true);
+      localView.setUint32(18, dataBytes.length, true);
+      localView.setUint32(22, dataBytes.length, true);
+      localView.setUint16(26, nameBytes.length, true);
+      localView.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+      localParts.push(localHeader, dataBytes);
+
+      const centralHeader = new Uint8Array(46 + nameBytes.length);
+      const centralView = new DataView(centralHeader.buffer);
+      centralView.setUint32(0, 0x02014B50, true);
+      centralView.setUint16(4, 20, true);
+      centralView.setUint16(6, 20, true);
+      centralView.setUint16(8, 0x0800, true);
+      centralView.setUint16(10, 0, true);
+      centralView.setUint16(12, 0, true);
+      centralView.setUint16(14, 0x0021, true);
+      centralView.setUint32(16, checksum, true);
+      centralView.setUint32(20, dataBytes.length, true);
+      centralView.setUint32(24, dataBytes.length, true);
+      centralView.setUint16(28, nameBytes.length, true);
+      centralView.setUint16(30, 0, true);
+      centralView.setUint16(32, 0, true);
+      centralView.setUint16(34, 0, true);
+      centralView.setUint16(36, 0, true);
+      centralView.setUint32(38, 0, true);
+      centralView.setUint32(42, localOffset, true);
+      centralHeader.set(nameBytes, 46);
+      centralParts.push(centralHeader);
+      localOffset += localHeader.length + dataBytes.length;
+    });
+
+    const centralSize = centralParts.reduce(function (sum, part) { return sum + part.length; }, 0);
+    const endRecord = new Uint8Array(22);
+    const endView = new DataView(endRecord.buffer);
+    endView.setUint32(0, 0x06054B50, true);
+    endView.setUint16(4, 0, true);
+    endView.setUint16(6, 0, true);
+    endView.setUint16(8, files.length, true);
+    endView.setUint16(10, files.length, true);
+    endView.setUint32(12, centralSize, true);
+    endView.setUint32(16, localOffset, true);
+    endView.setUint16(20, 0, true);
+
+    return new Blob(localParts.concat(centralParts, [endRecord]), {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    });
   }
 
   function triggerBlobDownload(content, mimeType, filename) {
@@ -7502,9 +7683,9 @@ code {
 
   function handleDownloadRpp() {
     const rppSem = getActiveRpp();
-    const filename = 'RPP-SabdaKelas-Kelas-' + state.activeClass + '-Semester-' + state.activeSemester + '.doc';
-    const htmlDoc = buildRppWordHtml(rppSem);
-    triggerBlobDownload('\ufeff' + htmlDoc, 'application/msword;charset=utf-8', filename);
+    const filename = 'RPP-SabdaKelas-Kelas-' + state.activeClass + '-Semester-' + state.activeSemester + '.docx';
+    const docx = buildDocxBlob(buildRppWordXml(rppSem));
+    triggerBlobDownload(docx, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename);
 
     const banner = document.getElementById('download-status-banner');
     const msg = 'Berhasil mengunduh dokumen "' + filename + '" (lengkap semua unit & pengesahan).';
